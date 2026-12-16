@@ -1,0 +1,1625 @@
+{
+  "3": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": 1024,
+      "height": 540,
+      "crop": "center",
+      "image": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Upscale Image"
+    }
+  },
+  "4": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": 1024,
+      "height": 540,
+      "crop": "center",
+      "image": [
+        "40",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Upscale Image"
+    }
+  },
+  "7": {
+    "inputs": {
+      "batch_index": 0,
+      "length": 1,
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Seed & Reference Frame 0"
+    }
+  },
+  "11": {
+    "inputs": {
+      "expand": -1,
+      "tapered_corners": true,
+      "mask": [
+        "373",
+        1
+      ]
+    },
+    "class_type": "GrowMask",
+    "_meta": {
+      "title": "FG Matte: Trim Fringe (-1)"
+    }
+  },
+  "12": {
+    "inputs": {
+      "mask": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image"
+    }
+  },
+  "13": {
+    "inputs": {
+      "blur_radius": 2,
+      "sigma": 1,
+      "image": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "ImageBlur",
+    "_meta": {
+      "title": "FG Matte: Soft Feather"
+    }
+  },
+  "14": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Foreground Matte"
+    }
+  },
+  "15": {
+    "inputs": {
+      "expand": 24,
+      "tapered_corners": true,
+      "mask": [
+        "373",
+        1
+      ]
+    },
+    "class_type": "GrowMask",
+    "_meta": {
+      "title": "VACE Halo: Outer Dilate (+24)"
+    }
+  },
+  "16": {
+    "inputs": {
+      "expand": -10,
+      "tapered_corners": true,
+      "mask": [
+        "373",
+        1
+      ]
+    },
+    "class_type": "GrowMask",
+    "_meta": {
+      "title": "VACE Halo: Inner Erode (-10)"
+    }
+  },
+  "17": {
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "operation": "subtract",
+      "destination": [
+        "15",
+        0
+      ],
+      "source": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "MaskComposite",
+    "_meta": {
+      "title": "Subtract = Seam Halo Mask"
+    }
+  },
+  "18": {
+    "inputs": {
+      "mask": [
+        "17",
+        0
+      ]
+    },
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "Convert Mask to Image"
+    }
+  },
+  "19": {
+    "inputs": {
+      "blur_radius": 6,
+      "sigma": 2,
+      "image": [
+        "18",
+        0
+      ]
+    },
+    "class_type": "ImageBlur",
+    "_meta": {
+      "title": "Feather VACE Seam"
+    }
+  },
+  "20": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "19",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "VACE Control Mask"
+    }
+  },
+  "21": {
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": true,
+      "destination": [
+        "4",
+        0
+      ],
+      "source": [
+        "3",
+        0
+      ],
+      "mask": [
+        "14",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "Video Composite Result"
+    }
+  },
+  "22": {
+    "inputs": {
+      "unet_name": "wan2.1_vace_14B_fp16.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Wan 2.1 VACE"
+    }
+  },
+  "23": {
+    "inputs": {
+      "lora_name": "Wan21_CausVid_14B_T2V_lora_rank32.safetensors",
+      "strength_model": 0.6,
+      "model": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "CausVid Speed LoRA (Optional)"
+    }
+  },
+  "24": {
+    "inputs": {
+      "shift": 8,
+      "model": [
+        "23",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "ModelSamplingSD3"
+    }
+  },
+  "25": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load UMT5 Text Encoder"
+    }
+  },
+  "26": {
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load Wan 2.1 VAE"
+    }
+  },
+  "27": {
+    "inputs": {
+      "text": "cinematic shot, subject seamlessly integrated into the background lighting, matching color temperature and ambient light wrap, soft natural contact shadows, clean hair edges, photorealistic, consistent motion",
+      "clip": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "VACE Positive Prompt"
+    }
+  },
+  "28": {
+    "inputs": {
+      "text": "hard cutout edge, green spill, halo, mismatched lighting, flicker, blurry, deformed, low quality, artifacts",
+      "clip": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "VACE Negative Prompt"
+    }
+  },
+  "29": {
+    "inputs": {
+      "width": 1024,
+      "height": 544,
+      "length": 49,
+      "batch_size": 1,
+      "strength": 1,
+      "positive": [
+        "27",
+        0
+      ],
+      "negative": [
+        "28",
+        0
+      ],
+      "vae": [
+        "26",
+        0
+      ],
+      "control_video": [
+        "21",
+        0
+      ],
+      "control_masks": [
+        "20",
+        0
+      ],
+      "reference_image": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "WanVaceToVideo",
+    "_meta": {
+      "title": "Wan VACE AI Refinement"
+    }
+  },
+  "30": {
+    "inputs": {
+      "seed": 42,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "24",
+        0
+      ],
+      "positive": [
+        "29",
+        0
+      ],
+      "negative": [
+        "29",
+        1
+      ],
+      "latent_image": [
+        "29",
+        2
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "31": {
+    "inputs": {
+      "trim_amount": [
+        "29",
+        3
+      ],
+      "samples": [
+        "30",
+        0
+      ]
+    },
+    "class_type": "TrimVideoLatent",
+    "_meta": {
+      "title": "Trim Ref Frame Latent"
+    }
+  },
+  "32": {
+    "inputs": {
+      "samples": [
+        "31",
+        0
+      ],
+      "vae": [
+        "26",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "33": {
+    "inputs": {
+      "frame_rate": [
+        "37",
+        2
+      ],
+      "loop_count": 0,
+      "filename_prefix": "WanVACE_Comp_Final_spscaled",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "92",
+        0
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Final Refined Video"
+    }
+  },
+  "34": {
+    "inputs": {
+      "file": "412ee6a9885768a67c9c386e5bd17514fafeb4d10fea3280db8f1f2ede7e9c9a.mp4",
+      "video-preview": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Load Video"
+    }
+  },
+  "35": {
+    "inputs": {
+      "video": [
+        "106",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Get Video Components"
+    }
+  },
+  "37": {
+    "inputs": {
+      "video": [
+        "338",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Get Video Components"
+    }
+  },
+  "38": {
+    "inputs": {
+      "image": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Get Image Size & Count"
+    }
+  },
+  "39": {
+    "inputs": {
+      "expression": "(a / b) * c",
+      "values.a": [
+        "38",
+        3
+      ],
+      "values.b": [
+        "37",
+        2
+      ],
+      "values.c": [
+        "37",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression"
+    }
+  },
+  "40": {
+    "inputs": {
+      "split_index": [
+        "39",
+        1
+      ],
+      "images": [
+        "35",
+        0
+      ]
+    },
+    "class_type": "VHS_SplitImages",
+    "_meta": {
+      "title": "Split Images 🎥🅥🅗🅢"
+    }
+  },
+  "89": {
+    "inputs": {
+      "model": "seedvr2_ema_3b_fp8_e4m3fn.safetensors",
+      "device": "cuda:0",
+      "blocks_to_swap": 16,
+      "swap_io_components": false,
+      "offload_device": "cpu",
+      "cache_model": false,
+      "attention_mode": "sdpa"
+    },
+    "class_type": "SeedVR2LoadDiTModel",
+    "_meta": {
+      "title": "SeedVR2 Load DiT Model"
+    }
+  },
+  "90": {
+    "inputs": {
+      "model": "ema_vae_fp16.safetensors",
+      "device": "cuda:0",
+      "encode_tiled": true,
+      "encode_tile_size": 768,
+      "encode_tile_overlap": 128,
+      "decode_tiled": true,
+      "decode_tile_size": 768,
+      "decode_tile_overlap": 128,
+      "tile_debug": "false",
+      "offload_device": "cpu",
+      "cache_model": false
+    },
+    "class_type": "SeedVR2LoadVAEModel",
+    "_meta": {
+      "title": "SeedVR2 Load Tiled VAE"
+    }
+  },
+  "92": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": [
+        "38",
+        1
+      ],
+      "height": [
+        "38",
+        2
+      ],
+      "crop": "center",
+      "image": [
+        "96",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Exact 2K Aspect Match"
+    }
+  },
+  "96": {
+    "inputs": {
+      "seed": 42,
+      "resolution": 2048,
+      "max_resolution": 0,
+      "batch_size": 5,
+      "uniform_batch_size": false,
+      "color_correction": "lab",
+      "temporal_overlap": 16,
+      "prepend_frames": 32,
+      "input_noise_scale": 1,
+      "latent_noise_scale": 0,
+      "offload_device": "cpu",
+      "enable_debug": false,
+      "image": [
+        "32",
+        0
+      ],
+      "dit": [
+        "89",
+        0
+      ],
+      "vae": [
+        "90",
+        0
+      ]
+    },
+    "class_type": "SeedVR2VideoUpscaler",
+    "_meta": {
+      "title": "SeedVR2 Video Upscaler (v2.5.24)"
+    }
+  },
+  "106": {
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "334",
+        0
+      ],
+      "on_true": [
+        "34",
+        0
+      ]
+    },
+    "class_type": "LazySwitchKJ",
+    "_meta": {
+      "title": "Lazy Switch KJ"
+    }
+  },
+  "110": {
+    "inputs": {
+      "select": 10,
+      "frames": [
+        "37",
+        0
+      ]
+    },
+    "class_type": "Frame Select",
+    "_meta": {
+      "title": "Frame Select"
+    }
+  },
+  "120": {
+    "inputs": {
+      "source": [
+        "124",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "[3.4] Preview: Scene Brief"
+    }
+  },
+  "121": {
+    "inputs": {
+      "prompt": [
+        "125",
+        0
+      ],
+      "model": "gemini-2.5-flash",
+      "seed": 686216007272854,
+      "system_prompt": ""
+    },
+    "class_type": "GeminiNode",
+    "_meta": {
+      "title": "[4.2] Background Prompt Generator LLM (text only)"
+    }
+  },
+  "122": {
+    "inputs": {
+      "string_a": "You are a production designer and cinematographer. You receive a JSON analysis of a foreground subject that was shot on a green screen. Design a scene around this subject: the environment must be derived from the analysis, never the other way around.\n\nProduce a SCENE BRIEF in plain text with these sections:\n1. ENVIRONMENT CONCEPT: location, time of day, weather and atmosphere, and why it suits the subject (use environment_clues and clothing_and_materials).\n2. CAMERA MATCH: how the background camera must be set: eye height, tilt, lens feel, horizon placement relative to the subject, depth of field.\n3. GROUND PLANE: floor type, where it meets the subject's feet, how it recedes into depth.\n4. LIGHT MATCH: where the light sources in the environment must be so that they explain the key, fill and rim already on the subject (direction, elevation, quality, colour temperature), plus the ambient colour bounce the subject should receive from the environment.\n5. SUBJECT ZONE: the region of the frame that must stay empty and uncluttered for the subject, and where foreground, midground and background depth layers go around it.\n6. PALETTE AND MOOD.\n7. CONFLICTS: any contradiction between the optional user environment direction and the lighting or camera data, and how you resolved it in favour of physical plausibility.\n\nRules: Obey the lighting and camera data exactly. Do not place any person or character in the environment. If a user environment direction is given at the end of this message, use it as the theme but adapt its lighting and camera to match the subject. If it is empty, choose the most natural environment yourself. Where confidence is low or values are unknown, choose the safest neutral option and say so. Be concrete and concise, maximum 350 words.",
+      "string_b": [
+        "129",
+        0
+      ],
+      "delimiter": "\n\nFOREGROUND ANALYSIS JSON:\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "[3.1] Scene Brief Request: Instruction + Analysis"
+    }
+  },
+  "123": {
+    "inputs": {
+      "string_a": [
+        "122",
+        0
+      ],
+      "string_b": [
+        "130",
+        0
+      ],
+      "delimiter": "\n\nUSER ENVIRONMENT DIRECTION (optional, may be empty):\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "[3.2] Append Optional Environment Hint"
+    }
+  },
+  "124": {
+    "inputs": {
+      "prompt": [
+        "123",
+        0
+      ],
+      "model": "gemini-2.5-flash",
+      "seed": 366812484464822,
+      "system_prompt": ""
+    },
+    "class_type": "GeminiNode",
+    "_meta": {
+      "title": "[3.3] Scene Understanding LLM (text only)"
+    }
+  },
+  "125": {
+    "inputs": {
+      "string_a": "You write prompts for a text-to-image model that generates the background plate for a composite. Convert the SCENE BRIEF at the end of this message into one final positive prompt.\n\nRules:\n- Output ONLY the prompt text as a single paragraph: no headings, no quotation marks, no preamble.\n- The image is an EMPTY environment plate: no people, no characters, no animals, no text, no logos, no watermarks.\n- Keep the subject zone open and uncluttered, and describe the ground plane running through it so a subject can later be placed standing on it.\n- Describe the camera (height, lens feel, depth of field, horizon placement) and the lighting (source directions, quality, colour temperature, atmosphere) in photographic language that matches the brief exactly.\n- Order: shot type and camera, environment and layout, ground plane, light sources and atmosphere, colour palette, style keywords (cinematic, photorealistic, film still, natural grain).\n- 90 to 160 words. Use concrete nouns instead of vague adjectives. Describe what is present rather than what is absent, except for the single closing phrase: empty scene with no people.",
+      "string_b": [
+        "124",
+        0
+      ],
+      "delimiter": "\n\nSCENE BRIEF:\n"
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "[4.1] Prompt Generator Request: Instruction + Scene Brief"
+    }
+  },
+  "126": {
+    "inputs": {
+      "source": [
+        "121",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "[4.3] FINAL Background Prompt"
+    }
+  },
+  "128": {
+    "inputs": {
+      "source": [
+        "129",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "[2.2] Preview: Foreground Analysis JSON"
+    }
+  },
+  "129": {
+    "inputs": {
+      "prompt": "You are a senior VFX supervisor analysing a foreground plate so that a matching background plate can be designed around it.\n\nThe image is a frame of a subject shot on a chroma-key (green) screen. Treat the green screen as a removed backdrop: it is NOT the environment. Ignore the green colour cast when judging colour, and judge lighting only from how the subject itself is lit: shading on skin, clothing and hair, specular highlights, rim light and any shadows falling on the subject.\n\nRules:\n- Output ONLY one strict JSON object (double-quoted keys and strings, no markdown fences, no commentary before or after).\n- Prefer categorical values from the options given. Do not invent numeric precision: where a number would be unreliable, use a category instead.\n- If something cannot be determined, write unknown and lower the confidence. Never guess to fill a field.\n- Describe only what is visible. Do not describe any background or environment that is not visible.\n\nSchema (the | symbol separates the allowed options):\n{\n  subject: { description: short factual description, type: person|animal|creature|object|other, clothing_and_materials: [list], pose: short description, facing: toward_camera|three_quarter_left|three_quarter_right|profile_left|profile_right|away, framing: full_body|three_quarter|medium|close_up, feet_visible: true|false, frame_position: { horizontal: left|center|right, vertical: low|middle|high }, frame_occupancy: small|medium|large },\n  camera: { height: below_eye|eye_level|above_eye|high_angle, tilt: looking_up|level|looking_down, lens_feel: wide|normal|telephoto, depth_of_field: deep|medium|shallow, horizon_position: below_subject_feet|at_subject_waist|at_subject_eye_level|above_subject_head|unknown, confidence: low|medium|high },\n  lighting: { key: { direction: camera_left|camera_right|front|top|back|below, elevation: low|mid|high, quality: hard|soft, intensity: low|medium|high, colour: warm|neutral|cool|mixed }, fill: { present: true|false, direction: short, strength: low|medium|high }, rim: { present: true|false, side: camera_left|camera_right|both|none, colour: short }, contrast: low|medium|high, shadows_on_subject: short description, ambient_colour_cast: short description, green_spill_on_subject: none|mild|strong, mood: short description, confidence: low|medium|high },\n  composition: { free_space: { left: none|little|plenty, right: none|little|plenty, above: none|little|plenty }, safe_zone_for_subject: where the subject sits in the frame and what must be kept clear around it },\n  environment_clues: [hints carried by the subject itself such as wet clothing, dust, sweat, backlight glow, wind in hair; empty list if none],\n  constraints_for_background: [4 to 8 concrete rules the background must obey so the subject looks physically believable inside it, covering light source placement, horizon height and ground type]\n}",
+      "model": "gemini-2.5-pro",
+      "seed": 307486460458995,
+      "system_prompt": "",
+      "images": [
+        "110",
+        0
+      ]
+    },
+    "class_type": "GeminiNode",
+    "_meta": {
+      "title": "[2.1] Image Analyzer VLM: Subject / Lighting / Camera"
+    }
+  },
+  "130": {
+    "inputs": {
+      "value": "subject is astronaut so it should feel like landing on mars"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "[1.2] Environment Hint (optional, leave empty for auto)"
+    }
+  },
+  "327": {
+    "inputs": {
+      "value": [
+        "37",
+        2
+      ],
+      "mode": "round"
+    },
+    "class_type": "JWFloatToInteger",
+    "_meta": {
+      "title": "Float to Integer"
+    }
+  },
+  "328": {
+    "inputs": {
+      "expression": "a / b",
+      "values.a": [
+        "39",
+        1
+      ],
+      "values.b": [
+        "37",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression"
+    }
+  },
+  "334": {
+    "inputs": {
+      "filename_prefix": "auto_bg_generated",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "auto",
+      "codec": "auto",
+      "video-preview": "",
+      "video": [
+        "325:312",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  },
+  "338": {
+    "inputs": {
+      "file": "3fa6d3320eeec1e49a3045b1c7b124fb42ff4e578733f1f0235e587be02331da.mp4",
+      "video-preview": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Load Video"
+    }
+  },
+  "371": {
+    "inputs": {
+      "prompt": "green screen",
+      "output_mode": "Merged",
+      "confidence_threshold": 0.5,
+      "max_segments": 0,
+      "segment_pick": 0,
+      "mask_blur": 0,
+      "mask_offset": 0,
+      "device": "Auto",
+      "invert_output": false,
+      "unload_model": false,
+      "background": "Alpha",
+      "background_color": "#222222",
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SAM3Segment",
+    "_meta": {
+      "title": "SAM3 Segmentation (RMBG)"
+    }
+  },
+  "373": {
+    "inputs": {
+      "expand": 2,
+      "incremental_expandrate": 0,
+      "tapered_corners": true,
+      "flip_input": false,
+      "blur_radius": 0,
+      "lerp_alpha": 1,
+      "decay_factor": 1,
+      "fill_holes": false,
+      "mask": [
+        "371",
+        1
+      ]
+    },
+    "class_type": "GrowMaskWithBlur",
+    "_meta": {
+      "title": "Grow Mask With Blur"
+    }
+  },
+  "325:278": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "325:279": {
+    "inputs": {
+      "noise_seed": 136686283878804
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:280": {
+    "inputs": {
+      "video_latent": [
+        "325:290",
+        0
+      ],
+      "audio_latent": [
+        "325:309",
+        1
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Concat AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:281": {
+    "inputs": {
+      "ckpt_name": "ltx-2.3-22b-dev-fp8.safetensors"
+    },
+    "class_type": "LTXVAudioVAELoader",
+    "_meta": {
+      "title": "Load LTXV Audio VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.68"
+    }
+  },
+  "325:282": {
+    "inputs": {
+      "sampler_name": "euler_cfg_pp"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "325:283": {
+    "inputs": {
+      "sigmas": "0.85, 0.7250, 0.4219, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "ManualSigmas",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:284": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "325:287",
+        0
+      ],
+      "positive": [
+        "325:286",
+        0
+      ],
+      "negative": [
+        "325:286",
+        1
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.71"
+    }
+  },
+  "325:285": {
+    "inputs": {
+      "noise": [
+        "325:279",
+        0
+      ],
+      "guider": [
+        "325:316",
+        0
+      ],
+      "sampler": [
+        "325:293",
+        0
+      ],
+      "sigmas": [
+        "325:308",
+        0
+      ],
+      "latent_image": [
+        "325:321",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.60"
+    }
+  },
+  "325:286": {
+    "inputs": {
+      "positive": [
+        "325:306",
+        0
+      ],
+      "negative": [
+        "325:306",
+        1
+      ],
+      "latent": [
+        "325:309",
+        0
+      ]
+    },
+    "class_type": "LTXVCropGuides",
+    "_meta": {
+      "title": "LTXVCropGuides",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.68"
+    }
+  },
+  "325:287": {
+    "inputs": {
+      "lora_name": "ltx-2.3-22b-distilled-lora-384.safetensors",
+      "strength_model": 0.5,
+      "model": [
+        "325:318",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "325:288": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "largest_size": 1536,
+      "image": [
+        "325:292",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToMaxDimension",
+    "_meta": {
+      "title": "Scale Image to Max Dimension",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:289": {
+    "inputs": {
+      "samples": [
+        "325:309",
+        0
+      ],
+      "upscale_model": [
+        "325:313",
+        0
+      ],
+      "vae": [
+        "325:318",
+        2
+      ]
+    },
+    "class_type": "LTXVLatentUpsampler",
+    "_meta": {
+      "title": "LTXVLatentUpsampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "325:290": {
+    "inputs": {
+      "strength": 1,
+      "bypass": [
+        "325:304",
+        0
+      ],
+      "vae": [
+        "325:318",
+        2
+      ],
+      "image": [
+        "325:291",
+        0
+      ],
+      "latent": [
+        "325:289",
+        0
+      ]
+    },
+    "class_type": "LTXVImgToVideoInplace",
+    "_meta": {
+      "title": "LTXVImgToVideoInplace",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:291": {
+    "inputs": {
+      "img_compression": 18,
+      "image": [
+        "325:288",
+        0
+      ]
+    },
+    "class_type": "LTXVPreprocess",
+    "_meta": {
+      "title": "LTXV Preprocess",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:292": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "325:314",
+        0
+      ],
+      "resize_type.height": [
+        "325:301",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "lanczos",
+      "input": [
+        "325:322",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Resize Image/Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:293": {
+    "inputs": {
+      "sampler_name": "euler_ancestral_cfg_pp"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:294": {
+    "inputs": {
+      "expression": "a/2",
+      "values.a": [
+        "325:314",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:296": {
+    "inputs": {
+      "expression": "a/2",
+      "values.a": [
+        "325:301",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:297": {
+    "inputs": {
+      "width": [
+        "325:294",
+        1
+      ],
+      "height": [
+        "325:296",
+        1
+      ],
+      "length": [
+        "325:323",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLTXVLatentVideo",
+    "_meta": {
+      "title": "Empty LTXV Latent Video",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.60"
+    }
+  },
+  "325:298": {
+    "inputs": {
+      "strength": 0.7,
+      "bypass": [
+        "325:304",
+        0
+      ],
+      "vae": [
+        "325:318",
+        2
+      ],
+      "image": [
+        "325:291",
+        0
+      ],
+      "latent": [
+        "325:297",
+        0
+      ]
+    },
+    "class_type": "LTXVImgToVideoInplace",
+    "_meta": {
+      "title": "LTXVImgToVideoInplace",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:299": {
+    "inputs": {
+      "samples": [
+        "325:311",
+        1
+      ],
+      "audio_vae": [
+        "325:281",
+        0
+      ]
+    },
+    "class_type": "LTXVAudioVAEDecode",
+    "_meta": {
+      "title": "LTXV Audio VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:300": {
+    "inputs": {
+      "expression": "a",
+      "values.a": [
+        "325:302",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression (fps)",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:301": {
+    "inputs": {
+      "value": 720
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Height",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:302": {
+    "inputs": {
+      "value": [
+        "327",
+        0
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Frame Rate",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:303": {
+    "inputs": {
+      "value": [
+        "328",
+        1
+      ]
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Duration",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:304": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Switch to Text to Video?",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.0"
+    }
+  },
+  "325:305": {
+    "inputs": {
+      "text": [
+        "325:320",
+        0
+      ],
+      "clip": [
+        "325:319",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:306": {
+    "inputs": {
+      "frame_rate": [
+        "325:300",
+        0
+      ],
+      "positive": [
+        "325:305",
+        0
+      ],
+      "negative": [
+        "325:315",
+        0
+      ]
+    },
+    "class_type": "LTXVConditioning",
+    "_meta": {
+      "title": "LTXVConditioning",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:307": {
+    "inputs": {
+      "frames_number": [
+        "325:323",
+        1
+      ],
+      "frame_rate": [
+        "325:300",
+        1
+      ],
+      "batch_size": 1,
+      "audio_vae": [
+        "325:281",
+        0
+      ]
+    },
+    "class_type": "LTXVEmptyLatentAudio",
+    "_meta": {
+      "title": "Empty LTXV Latent Audio",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.68"
+    }
+  },
+  "325:308": {
+    "inputs": {
+      "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+    },
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "ManualSigmas",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "325:309": {
+    "inputs": {
+      "av_latent": [
+        "325:285",
+        0
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Separate AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:310": {
+    "inputs": {
+      "noise": [
+        "325:278",
+        0
+      ],
+      "guider": [
+        "325:284",
+        0
+      ],
+      "sampler": [
+        "325:282",
+        0
+      ],
+      "sigmas": [
+        "325:283",
+        0
+      ],
+      "latent_image": [
+        "325:280",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "325:311": {
+    "inputs": {
+      "av_latent": [
+        "325:310",
+        0
+      ]
+    },
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": {
+      "title": "Separate AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:312": {
+    "inputs": {
+      "fps": [
+        "325:300",
+        0
+      ],
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "325:317",
+        0
+      ],
+      "audio": [
+        "325:299",
+        0
+      ]
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "Create Video",
+      "cnr_id": "comfy-core",
+      "ver": "0.5.1"
+    }
+  },
+  "325:313": {
+    "inputs": {
+      "model_name": "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
+    },
+    "class_type": "LatentUpscaleModelLoader",
+    "_meta": {
+      "title": "Load Latent Upscale Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:314": {
+    "inputs": {
+      "value": 1280
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Width",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:315": {
+    "inputs": {
+      "text": "pc game, console game, video game, cartoon, childish, ugly",
+      "clip": [
+        "325:319",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:316": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "325:287",
+        0
+      ],
+      "positive": [
+        "325:306",
+        0
+      ],
+      "negative": [
+        "325:306",
+        1
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.64"
+    }
+  },
+  "325:317": {
+    "inputs": {
+      "tile_size": 768,
+      "overlap": 64,
+      "temporal_size": 4096,
+      "temporal_overlap": 4,
+      "samples": [
+        "325:311",
+        0
+      ],
+      "vae": [
+        "325:318",
+        2
+      ]
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "VAE Decode (Tiled)",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "325:318": {
+    "inputs": {
+      "ckpt_name": "ltx-2.3-22b-dev-fp8.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.56"
+    }
+  },
+  "325:319": {
+    "inputs": {
+      "text_encoder": "gemma_3_12B_it_fp4_mixed.safetensors",
+      "ckpt_name": "ltx-2.3-22b-dev-fp8.safetensors",
+      "device": "default"
+    },
+    "class_type": "LTXAVTextEncoderLoader",
+    "_meta": {
+      "title": "Load LTXV Audio Text Encoder",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:320": {
+    "inputs": {
+      "value": [
+        "126",
+        0
+      ]
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:321": {
+    "inputs": {
+      "video_latent": [
+        "325:298",
+        0
+      ],
+      "audio_latent": [
+        "325:307",
+        0
+      ]
+    },
+    "class_type": "LTXVConcatAVLatent",
+    "_meta": {
+      "title": "Concat AV Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.7.0"
+    }
+  },
+  "325:322": {
+    "inputs": {
+      "image": "example.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "325:323": {
+    "inputs": {
+      "expression": "a * b + 1",
+      "values.a": [
+        "325:303",
+        0
+      ],
+      "values.b": [
+        "325:302",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression (length)",
+      "cnr_id": "comfy-core",
+      "ver": "0.18.1"
+    }
+  }
+}
